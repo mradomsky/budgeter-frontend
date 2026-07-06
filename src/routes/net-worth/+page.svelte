@@ -8,11 +8,25 @@
 	let error = $state<unknown>(null);
 	let loading = $state(true);
 
+	let phase = $state('init');
+
 	$effect(() => {
-		getNetWorth()
-			.then((d) => (data = d))
-			.catch((e) => (error = e))
-			.finally(() => (loading = false));
+		phase = 'effect-start';
+		(async () => {
+			phase = 'iife-start';
+			try {
+				const d = await getNetWorth();
+				phase = 'fetch-resolved:' + d.totalValue;
+				data = d;
+				phase = 'data-assigned';
+			} catch (e) {
+				phase = 'fetch-rejected:' + String(e);
+				error = e;
+			}
+			phase = 'before-loading-false';
+			loading = false;
+			phase = 'after-loading-false';
+		})();
 	});
 </script>
 
@@ -61,7 +75,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.positions as pos (pos.isin + pos.brokerage)}
+					{#each data.positions as pos, idx (`${pos.isin ?? pos.ticker ?? 'unknown'}-${pos.brokerage}-${idx}`)}
 						<tr class="border-b border-hairline last:border-b-0 hover:bg-surface">
 							<td class="px-3 py-2 font-mono font-bold text-ink" title={pos.isin}>{pos.ticker}</td>
 							<td class="px-3 py-2 text-ink-soft">{pos.name}</td>
