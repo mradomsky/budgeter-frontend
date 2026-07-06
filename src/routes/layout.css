@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+/* Monobase design tokens — near-monochrome, ink-on-paper (from radomskyi.com). */
+:root {
+	--neutral-0: oklch(1 0 0);
+	--neutral-50: oklch(0.985 0 0);
+	--neutral-100: oklch(0.97 0 0);
+	--neutral-200: oklch(0.922 0 0);
+	--neutral-300: oklch(0.87 0 0);
+	--neutral-400: oklch(0.708 0 0);
+	--neutral-500: oklch(0.556 0 0);
+	--neutral-700: oklch(0.371 0 0);
+	--neutral-900: oklch(0.205 0 0);
+	--neutral-1000: oklch(0 0 0);
+
+	--brand-500: oklch(0.72 0.17 150);
+	--brand-600: oklch(0.62 0.16 150);
+
+	--danger-600: oklch(0.55 0.19 27);
+}
+
+@theme {
+	--color-paper: var(--neutral-0);
+	--color-surface: var(--neutral-50);
+	--color-ink: var(--neutral-1000);
+	--color-ink-soft: var(--neutral-700);
+	--color-muted: var(--neutral-500);
+	--color-faint: var(--neutral-400);
+	--color-hairline: var(--neutral-200);
+	--color-brand: var(--brand-600);
+	--color-brand-bright: var(--brand-500);
+	--color-danger: var(--danger-600);
+
+	--font-display: 'Space Mono', ui-monospace, monospace;
+	--font-sans: ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Space Mono', ui-monospace, monospace;
+
+	--tracking-widest: 0.18em;
+}
+
+body {
+	font-family: var(--font-sans);
+	margin: 0;
+	background: var(--neutral-0);
+	color: var(--neutral-1000);
+	line-height: 1.6;
+}
+
+/* Section label in the Monobase style: mono, uppercase, wide tracking. */
+.label {
+	font-family: var(--font-display);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-widest);
+	font-size: 0.6875rem;
+	color: var(--neutral-500);
+}
