@@ -1,5 +1,7 @@
 import type {
+	AccountResponse,
 	ApiErrorBody,
+	PortfolioHistoryResponse,
 	ExpenseRequest,
 	ExpenseResponse,
 	ImportSource,
@@ -77,6 +79,14 @@ export function importFile(source: ImportSource, file: File): Promise<string> {
 
 export function getNetWorth(): Promise<NetWorthResponse> {
 	return request<NetWorthResponse>('/api/net-worth');
+}
+
+export function getAccounts(): Promise<AccountResponse[]> {
+	return request<AccountResponse[]>('/api/accounts');
+}
+
+export function getPortfolioHistory(): Promise<PortfolioHistoryResponse> {
+	return request<PortfolioHistoryResponse>('/api/portfolio/history');
 }
 
 export async function getHealth(): Promise<'UP' | 'DOWN'> {
