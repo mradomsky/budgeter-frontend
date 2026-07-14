@@ -135,6 +135,19 @@ export interface PortfolioHistorySummary {
 	realizedGainEur: number;
 	dividendsEur: number;
 	totalReturnPct: number | null;
+	/** Risk metrics are null until enough synced market prices exist (>= 30 priced days) */
+	sharpe: number | null;
+	volatilityPct: number | null;
+	maxDrawdownPct: number | null;
+}
+
+export interface PriceSyncResult {
+	assetsSynced: number;
+	pricesStored: number;
+	skippedExisting: number;
+	fxRatesStored: number;
+	unresolvedAssets: string[];
+	failedAssets: string[];
 }
 
 export interface PortfolioHistoryResponse {

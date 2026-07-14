@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getPortfolioHistory } from '$lib/api/client';
+	import { getPortfolioHistory, syncPrices } from '$lib/api/client';
 	import type { PortfolioHistoryResponse } from '$lib/api/types';
 	import { formatMoney } from '$lib/format';
 	import ErrorStrip from '$lib/components/ErrorStrip.svelte';
@@ -14,17 +14,40 @@
 	let range = $state<Range>('ALL');
 	let showRealized = $state(false);
 	let showDividends = $state(false);
+	let syncing = $state(false);
+	let syncMessage = $state('');
+
+	async function reload() {
+		try {
+			data = await getPortfolioHistory();
+		} catch (e) {
+			error = e;
+		}
+		loading = false;
+	}
 
 	$effect(() => {
-		(async () => {
-			try {
-				data = await getPortfolioHistory();
-			} catch (e) {
-				error = e;
-			}
-			loading = false;
-		})();
+		reload();
 	});
+
+	async function runPriceSync() {
+		syncing = true;
+		syncMessage = '';
+		try {
+			const result = await syncPrices();
+			syncMessage =
+				`${result.pricesStored} prices, ${result.fxRatesStored} fx rates stored` +
+				(result.unresolvedAssets.length
+					? ` · unresolved: ${result.unresolvedAssets.join(', ')}`
+					: '') +
+				(result.failedAssets.length ? ` · failed: ${result.failedAssets.join(', ')}` : '');
+			await reload();
+		} catch (e) {
+			syncMessage = e instanceof Error ? e.message : String(e);
+		} finally {
+			syncing = false;
+		}
+	}
 
 	function rangeStart(r: Range): string {
 		const now = new Date();
@@ -118,6 +141,22 @@
 					{pct(summary.totalReturnPct)}
 				</p>
 			</div>
+			<div class="bg-surface p-3">
+				<span class="label">sharpe</span>
+				<p class="mt-1 font-mono text-lg text-ink">{summary.sharpe ?? '—'}</p>
+			</div>
+			<div class="bg-surface p-3">
+				<span class="label">volatility</span>
+				<p class="mt-1 font-mono text-lg text-ink">
+					{summary.volatilityPct !== null ? `${summary.volatilityPct.toFixed(2)}%` : '—'}
+				</p>
+			</div>
+			<div class="bg-surface p-3">
+				<span class="label">max drawdown</span>
+				<p class="mt-1 font-mono text-lg text-ink">
+					{summary.maxDrawdownPct !== null ? `−${summary.maxDrawdownPct.toFixed(2)}%` : '—'}
+				</p>
+			</div>
 		</div>
 
 		<!-- controls -->
@@ -154,8 +193,20 @@
 				>
 					dividends
 				</button>
+				<button
+					type="button"
+					onclick={runPriceSync}
+					disabled={syncing}
+					class="ml-3 border border-hairline px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:border-faint hover:text-ink disabled:opacity-50"
+				>
+					{syncing ? 'syncing …' : 'sync prices'}
+				</button>
 			</div>
 		</div>
+
+		{#if syncMessage}
+			<p class="mt-2 font-mono text-xs text-muted">{syncMessage}</p>
+		{/if}
 
 		<!-- chart -->
 		<div class="mt-3">
@@ -170,8 +221,11 @@
 			{/if}
 		</div>
 
-		<p class="mt-3 font-mono text-xs text-muted">
-			positions valued at last imported trade price — flat between trades until market sync lands
-		</p>
+		{#if summary.sharpe === null}
+			<p class="mt-3 font-mono text-xs text-muted">
+				positions valued at last imported trade price where no synced market price exists — run
+				"sync prices" (needs PRICESYNC_API_KEY) to backfill real daily closes
+			</p>
+		{/if}
 	{/if}
 </section>
