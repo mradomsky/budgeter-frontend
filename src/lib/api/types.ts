@@ -47,6 +47,8 @@ export interface TransactionRequest<C extends string> {
 	category: C;
 	description?: string;
 	tags: Tag[];
+	accountId?: number;
+	transactionDate?: string;
 }
 
 export interface TransactionResponse<C extends string> {
@@ -56,6 +58,9 @@ export interface TransactionResponse<C extends string> {
 	category: C;
 	description?: string;
 	tags: Tag[];
+	accountId?: number;
+	accountName?: string;
+	transactionDate: string;
 	createdAt: string;
 }
 
@@ -110,4 +115,50 @@ export interface NetWorthResponse {
 	byBrokerage: Record<string, number>;
 	byAssetType: Record<string, number>;
 	positions: NetWorthPosition[];
+}
+
+export interface PortfolioHistoryPoint {
+	date: string;
+	valueEur: number;
+	investedEur: number;
+	gainEur: number;
+	gainPct: number | null;
+	realizedEur: number;
+	dividendsEur: number;
+}
+
+export interface PortfolioHistorySummary {
+	currentValueEur: number;
+	investedEur: number;
+	unrealizedGainEur: number;
+	unrealizedGainPct: number | null;
+	realizedGainEur: number;
+	dividendsEur: number;
+	totalReturnPct: number | null;
+	/** Risk metrics are null until enough synced market prices exist (>= 30 priced days) */
+	sharpe: number | null;
+	volatilityPct: number | null;
+	maxDrawdownPct: number | null;
+}
+
+export interface PriceSyncResult {
+	assetsSynced: number;
+	pricesStored: number;
+	skippedExisting: number;
+	fxRatesStored: number;
+	unresolvedAssets: string[];
+	failedAssets: string[];
+}
+
+export interface PortfolioHistoryResponse {
+	summary: PortfolioHistorySummary;
+	points: PortfolioHistoryPoint[];
+}
+
+export interface AccountResponse {
+	id: number;
+	name: string;
+	balance: number;
+	currency: string;
+	balanceAsOf?: string;
 }

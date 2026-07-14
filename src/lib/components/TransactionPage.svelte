@@ -1,5 +1,6 @@
 <script lang="ts" generics="C extends string">
 	import type {
+		AccountResponse,
 		Page,
 		PageParams,
 		Tag,
@@ -7,6 +8,7 @@
 		TransactionResponse
 	} from '$lib/api/types';
 	import { TAGS } from '$lib/api/types';
+	import { getAccounts } from '$lib/api/client';
 	import { formatDateTime, formatMoney, humanize } from '$lib/format';
 	import ErrorStrip from './ErrorStrip.svelte';
 
@@ -48,8 +50,23 @@
 	let category = $state(categories[0]);
 	let description = $state('');
 	let selectedTags = $state<Tag[]>([]);
+	let accountId = $state<number | ''>('');
+	let transactionDate = $state(todayIsoDate());
 	let formError = $state<unknown>(null);
 	let submitting = $state(false);
+
+	// accounts, for the "which account" picker
+	let accounts = $state<AccountResponse[]>([]);
+
+	function todayIsoDate(): string {
+		return new Date().toISOString().slice(0, 10);
+	}
+
+	$effect(() => {
+		getAccounts()
+			.then((a) => (accounts = a))
+			.catch(() => (accounts = []));
+	});
 
 	const columns = [
 		{ field: 'id', label: 'id' },
@@ -57,7 +74,8 @@
 		{ field: 'amount', label: 'amount' },
 		{ field: 'category', label: 'category' },
 		{ field: null, label: 'tags' },
-		{ field: 'createdAt', label: 'created' }
+		{ field: null, label: 'account' },
+		{ field: 'transactionDate', label: 'date' }
 	] as const;
 
 	async function reload() {
@@ -103,6 +121,8 @@
 		category = categories[0];
 		description = '';
 		selectedTags = [];
+		accountId = '';
+		transactionDate = todayIsoDate();
 		formError = null;
 	}
 
@@ -113,6 +133,8 @@
 		category = row.category;
 		description = row.description ?? '';
 		selectedTags = [...row.tags];
+		accountId = row.accountId ?? '';
+		transactionDate = row.transactionDate.slice(0, 10);
 		formError = null;
 	}
 
@@ -131,7 +153,9 @@
 			amount: Number(amount),
 			category,
 			description: description || undefined,
-			tags: selectedTags
+			tags: selectedTags,
+			accountId: accountId === '' ? undefined : accountId,
+			transactionDate: transactionDate ? `${transactionDate}T00:00:00` : undefined
 		};
 		try {
 			if (editingId === null) {
@@ -216,6 +240,26 @@
 					class="mt-1 w-full border-hairline bg-paper text-sm focus:border-ink focus:ring-0"
 				/>
 			</label>
+			<label class="block">
+				<span class="label">account</span>
+				<select
+					bind:value={accountId}
+					class="mt-1 w-full border-hairline bg-paper text-sm focus:border-ink focus:ring-0"
+				>
+					<option value="">—</option>
+					{#each accounts as acc (acc.id)}
+						<option value={acc.id}>{acc.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="block">
+				<span class="label">booking date</span>
+				<input
+					type="date"
+					bind:value={transactionDate}
+					class="mt-1 w-full border-hairline bg-paper font-mono text-sm focus:border-ink focus:ring-0"
+				/>
+			</label>
 		</div>
 
 		<div class="mt-3">
@@ -290,7 +334,9 @@
 							<td class="px-3 py-2 font-mono text-xs text-muted">
 								{row.tags.map(humanize).join(', ')}
 							</td>
-							<td class="px-3 py-2 font-mono text-xs text-muted">{formatDateTime(row.createdAt)}</td
+							<td class="px-3 py-2 font-mono text-xs text-muted">{row.accountName ?? '—'}</td>
+							<td class="px-3 py-2 font-mono text-xs text-muted"
+								>{formatDateTime(row.transactionDate)}</td
 							>
 							<td class="px-3 py-2 text-right whitespace-nowrap">
 								<button
@@ -312,7 +358,7 @@
 					{/each}
 				{:else}
 					<tr>
-						<td colspan="7" class="px-3 py-8 text-center font-mono text-sm text-muted">
+						<td colspan="8" class="px-3 py-8 text-center font-mono text-sm text-muted">
 							{loading ? 'loading …' : listError ? '—' : 'no records'}
 						</td>
 					</tr>

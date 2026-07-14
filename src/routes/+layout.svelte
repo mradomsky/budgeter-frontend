@@ -11,7 +11,9 @@
 		{ href: resolve('/expenses'), label: 'expenses' },
 		{ href: resolve('/income'), label: 'income' },
 		{ href: resolve('/import'), label: 'import' },
-		{ href: resolve('/net-worth'), label: 'net worth' }
+		{ href: resolve('/net-worth'), label: 'net worth' },
+		{ href: resolve('/portfolio'), label: 'portfolio' },
+		{ href: resolve('/accounts'), label: 'accounts' }
 	];
 </script>
 

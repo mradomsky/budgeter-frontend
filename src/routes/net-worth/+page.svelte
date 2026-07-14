@@ -8,25 +8,11 @@
 	let error = $state<unknown>(null);
 	let loading = $state(true);
 
-	let phase = $state('init');
-
 	$effect(() => {
-		phase = 'effect-start';
-		(async () => {
-			phase = 'iife-start';
-			try {
-				const d = await getNetWorth();
-				phase = 'fetch-resolved:' + d.totalValue;
-				data = d;
-				phase = 'data-assigned';
-			} catch (e) {
-				phase = 'fetch-rejected:' + String(e);
-				error = e;
-			}
-			phase = 'before-loading-false';
-			loading = false;
-			phase = 'after-loading-false';
-		})();
+		getNetWorth()
+			.then((d) => (data = d))
+			.catch((e) => (error = e))
+			.finally(() => (loading = false));
 	});
 </script>
 
